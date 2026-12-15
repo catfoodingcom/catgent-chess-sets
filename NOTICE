@@ -12,6 +12,9 @@ Not covered by that licence:
   models on your own machine, and submit your set to Catfooding. Don't publish or sell the built
   models yourself; share your set as its props.mjs and set.json instead.
 - Your set (your props.mjs and set.json) is yours, under the licence you name in set.json.
+- An open design ("figure": "own") doesn't use the Catgent figure: its built models are yours
+  too, under that licence. Don't use Catfooding's names or marks for it, and don't present it as
+  Catfooding's own.
 
 Third-party code is used under its own licence and is not part of this repository: three.js
 (MIT), installed by npm from package.json.

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import * as T from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildCatgent } from './lib/catgent.mjs';
+import { buildCatgent, ownFigure } from './lib/catgent.mjs';
 import { ROLES, SIDES, HEIGHTS, readSet } from './lib/spec.mjs';
 
 // GLTFExporter needs FileReader, which Node doesn't have.
@@ -41,7 +41,8 @@ function fingerprint(root) {
 const matKey = (m) => `${m.name}|${m.color.getHexString()}|${m.roughness}|${m.metalness}`;
 
 for (const side of SIDES) for (const role of ROLES) {
-  const { root, propRoot, kit } = buildCatgent({ coat: set.coats[role], kitten: role === 'pawn' });
+  // Track 1 dresses the Catgent; track 2 ("figure": "own") starts from an empty piece.
+  const { root, propRoot, kit } = set.figure === 'own' ? ownFigure() : buildCatgent({ coat: set.coats[role], kitten: role === 'pawn' });
   const before = fingerprint(root);
   try { props(role, side, kit); } catch (e) {
     console.error(`✗ ${side}-${role}: props.mjs failed: ${e.message}`);
@@ -78,6 +79,7 @@ for (const side of SIDES) for (const role of ROLES) {
     model.add(m);
   }
   const b = new T.Box3().setFromObject(model);
+  if (b.isEmpty()) { console.error(`✗ ${side}-${role}: props.mjs made nothing for this piece (still a TODO?). With "figure": "own" every role needs a design.`); process.exit(1); }
   const k = HEIGHTS[role] / (b.max.y - b.min.y);
   for (const m of model.children) {
     m.geometry.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);

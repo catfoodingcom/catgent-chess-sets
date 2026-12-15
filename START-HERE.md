@@ -16,7 +16,8 @@ Open your agent and paste this:
 
 > Clone https://github.com/catfoodingcom/catgent-chess-sets into a new folder for it (suggest
 > where first). Then read START-HERE.md and SKILL.md and walk me through designing my own
-> Catgent chess set. Start by asking me for a theme. Keep going on your own; stop only when you
+> Catgent chess set. Start by asking me which track (dress the Catgent, or open design) and a
+> theme. Keep going on your own; stop only when you
 > need my answer or my choice between designs.
 
 This repository is public, so cloning needs no GitHub account.
@@ -27,10 +28,15 @@ This repository is public, so cloning needs no GitHub account.
    `npm install` in the folder. Or use the green **Code** button, then **Download ZIP**.
 2. **See the example.** `node build.mjs sculpted`, then `npm run preview` and open the address it
    prints. That's the Sculpted Catgents set, the one in the app today. Drag to turn the board.
-3. **Pick a theme.** Space crew, kitchen, samurai, garden, deep sea, your city… Anything that
-   gives six roles six clearly different things to wear or hold.
-4. **Start your set.** Copy `sets/_template` to `sets/<your-set-id>` and fill in `set.json`:
-   name, a one-line note, you, the licence for your design, and a coat for each role.
+3. **Pick a track and a theme.**
+   - **Dress the Catgent:** the Catgent is every piece; you design what each wears and holds.
+     Space crew, kitchen, samurai, deep sea, your city… anything that gives six roles six clearly
+     different things.
+   - **Open design:** you design the whole piece. Your own take on a cat, a pixel set, robots,
+     teapots: anything that still plays as chess. The `voxel` helper makes pixel art in 3D.
+4. **Start your set.** Copy `sets/_template` (dress the Catgent) or `sets/_template-own` (open
+   design) to `sets/<your-set-id>` and fill in `set.json`: name, a one-line note, you, the licence
+   for your design, and for the Catgent track a coat for each role.
 5. **Design the pieces.** Ask your agent to write `props.mjs` piece by piece, king first. Build
    and preview after each one.
 6. **Check it.** `node check.mjs <your-set-id>` until all 12 pass.
@@ -49,10 +55,12 @@ plus every prop touching the cat, is yours to check by eye (**Line-up** and **Fr
 
 ## Rules
 
-- **The Catgent stays the Catgent.** `lib/catgent.mjs` is fixed: the face, the body, the coats.
-  Your set changes what's around the cat: hats, crowns, props in its paws, things on its back,
-  materials and colours of those props.
-- **Your own design:** not copied from any chess set, game, film or brand.
+- **Dress the Catgent track: the Catgent stays the Catgent.** `lib/catgent.mjs` is fixed: the
+  face, the body, the coats. Your set changes what's around the cat: hats, crowns, props in its
+  paws, things on its back, materials and colours of those props.
+- **Open design track: anything goes** that plays as chess, as long as it's yours.
+- **Your own design:** not copied from any chess set, game, film or brand, and no one else's
+  characters.
 - **One look per role,** and the two sides (Moon and Night) stand on light and dark plinths the
   board adds. You can make the sides differ too.
 - **Light enough:** under 400 KB and 60,000 triangles a piece, 3 MB for all twelve, plain
@@ -61,7 +69,8 @@ plus every prop touching the cat, is yours to check by eye (**Line-up** and **Fr
 ## Share it
 
 Open a pull request on this repository adding your `sets/<your-set-id>/` folder (`set.json` and
-`props.mjs` only; the built models stay on your machine), with a screenshot of your board. Or
+`props.mjs` only), with a screenshot of your board. Catgent-track models contain the Catgent and
+stay on your machine; an open design's models are yours to share. Or
 bring it to the next Catfooding meetup. Chosen sets go into Catgent OS, where players install
 them next to the game.
 

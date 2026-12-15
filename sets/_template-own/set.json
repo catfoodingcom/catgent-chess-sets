@@ -1,0 +1,9 @@
+{
+  "id": "TODO-your-set-id",
+  "figure": "own",
+  "name": "TODO: your set's name",
+  "note": "TODO: one line on what makes it yours",
+  "author": "TODO: your name or handle",
+  "license": "TODO: e.g. CC BY 4.0; with your own figure the whole design is yours",
+  "pieces": {"king": "", "queen": "", "rook": "", "bishop": "", "knight": "", "pawn": ""}
+}

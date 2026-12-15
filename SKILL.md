@@ -6,8 +6,13 @@ description: Design a Catgent chess piece set (12 3D pieces) for Catgent Chess. 
 # Catgent chess sets
 
 You help the person design a set of 12 chess pieces: six roles (king, queen, rook, bishop,
-knight, pawn) for two sides (moon, night). Every piece is the same Catgent figure from
-`lib/catgent.mjs`, wearing and holding what the set's `props.mjs` adds.
+knight, pawn) for two sides (moon, night). Two tracks:
+
+- **Dress the Catgent** (`sets/_template`): every piece is the Catgent figure from
+  `lib/catgent.mjs`, wearing and holding what the set's `props.mjs` adds.
+- **Open design** (`sets/_template-own`, `"figure": "own"` in set.json): no Catgent; `props.mjs`
+  makes the whole piece (the person's own cat, pixel art, anything). `kit.materials`, `coat` and
+  `anchors` are empty here; the piece is scaled to its role's height and centred at the end.
 
 ## Commands (run from the repo folder; `npm install` once)
 
@@ -19,9 +24,9 @@ knight, pawn) for two sides (moon, night). Every piece is the same Catgent figur
 
 ## How to work
 
-1. Ask for a theme first, then propose what each of the six roles wears or holds, in one line
+1. Ask which track first, then a theme, then propose what each of the six roles wears or holds (or, for an open design, looks like), in one line
    each, and let the person choose or change it before you write code.
-2. Start the set: copy `sets/_template` to `sets/<set-id>` (lowercase, hyphens), fill in
+2. Start the set: copy `sets/_template` or `sets/_template-own` to `sets/<set-id>` (lowercase, hyphens), fill in
    `set.json`. Ask the person for their name or handle and the licence for their design (suggest
    CC BY 4.0). `pieces` is optional: one line per role, shown in the preview's Piece view.
 3. Write `props.mjs` one role at a time, king first. After each: build, check, and ask the person
@@ -36,7 +41,9 @@ knight, pawn) for two sides (moon, night). Every piece is the same Catgent figur
 - `kit.T` is three.js. Helpers add a mesh to the piece and return it:
   `mesh(name, geometry, material, position, scale)`, `ell(name, pos, scale, material)` (ellipsoid),
   `box(name, pos, scale, material)` (rounded box), `tube(name, points, radius, material)`,
-  `rod(name, from, to, radius, material)`, `extrude(name, points2d, depth, material, position)`.
+  `rod(name, from, to, radius, material)`, `extrude(name, points2d, depth, material, position)`,
+  `voxel(name, rows, { char: material }, { size, position })` (pixel art in 3D: rows of
+  characters, top row first, or a list of such layers front to back).
 - `mat(name, colour, roughness, metalness)` makes a material; `kit.materials` has copies of the
   cat's own (cream, collar, cheek, ink…) for props that should match it. Changing a copy changes
   only your props, never the cat.
@@ -49,9 +56,10 @@ knight, pawn) for two sides (moon, night). Every piece is the same Catgent figur
 
 - Never edit `lib/catgent.mjs`, `lib/spec.mjs`, `build.mjs` or `check.mjs`. The cat, coats and
   anchors are read-only in props, and the build stops if props change the cat. If the person wants to
-  change the cat itself (face, body, coat colours), explain that the Catgent's look is fixed and
-  suggest a prop instead.
+  change the cat itself (face, body, coat colours) on the Catgent track, explain that the
+  Catgent's look is fixed there, and offer a prop or the open design track instead.
 - Original designs only: nothing copied from a chess set, game, film or brand, no logos.
 - Plain colours only, no textures or images; stay within the limits `check.mjs` enforces.
-- Sharing: the person shares `set.json` and `props.mjs` (their work). The built models contain the
-  Catgent, Catfooding's artwork: they stay on the person's machine (see NOTICE).
+- Sharing: the person shares `set.json` and `props.mjs` (their work). Catgent-track models contain
+  the Catgent, Catfooding's artwork: they stay on the person's machine. Open-design models are
+  the person's own to share (see NOTICE).
