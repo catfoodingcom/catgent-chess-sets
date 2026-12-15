@@ -17,7 +17,8 @@ globalThis.FileReader ??= class {
 
 const id = process.argv[2];
 if (!id) { console.error('Usage: node build.mjs <set-id>   (a folder in sets/)'); process.exit(2); }
-const set = readSet(id);
+let set;
+try { set = readSet(id); } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
 const props = (await import(pathToFileURL(path.resolve('sets', id, 'props.mjs')).href)).default;
 const out = path.resolve('out', id);
 fs.mkdirSync(out, { recursive: true });
@@ -40,6 +41,7 @@ function fingerprint(root) {
 // Shapes with the same material name and settings merge into one mesh (a prop using kit.materials.cream joins the cat's cream).
 const matKey = (m) => `${m.name}|${m.color.getHexString()}|${m.roughness}|${m.metalness}`;
 
+const built = [], empty = [];
 for (const side of SIDES) for (const role of ROLES) {
   // Track 1 dresses the Catgent; track 2 ("figure": "own") starts from an empty piece.
   const { root, propRoot, kit } = set.figure === 'own' ? ownFigure() : buildCatgent({ coat: set.coats[role], kitten: role === 'pawn' });
@@ -79,7 +81,16 @@ for (const side of SIDES) for (const role of ROLES) {
     model.add(m);
   }
   const b = new T.Box3().setFromObject(model);
-  if (b.isEmpty()) { console.error(`✗ ${side}-${role}: props.mjs made nothing for this piece (still a TODO?). With "figure": "own" every role needs a design.`); process.exit(1); }
+  if (b.isEmpty()) {
+    // Open design, piece by piece: a role with nothing yet is skipped (and any old model removed), so the rest can be previewed.
+    empty.push(`${side}-${role}`);
+    fs.rmSync(path.join(out, `${side}-${role}.glb`), { force: true });
+    continue;
+  }
+  if (![b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].every(Number.isFinite) || b.max.y - b.min.y <= 0) {
+    console.error(`✗ ${side}-${role}: the piece's size isn't a real number (a scale or position of Infinity or NaN?).`);
+    process.exit(1);
+  }
   const k = HEIGHTS[role] / (b.max.y - b.min.y);
   for (const m of model.children) {
     m.geometry.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
@@ -90,7 +101,10 @@ for (const side of SIDES) for (const role of ROLES) {
   model.userData = { set: set.id, side, role, front: '+Z', up: '+Y', noBase: true };
   const bytes = await new GLTFExporter().parseAsync(model, { binary: true, onlyVisible: true, trs: false });
   fs.writeFileSync(path.join(out, `${side}-${role}.glb`), Buffer.from(bytes));
+  built.push(`${side}-${role}`);
   console.log(`${side}-${role}.glb  ${(bytes.byteLength / 1024).toFixed(0)} KB`);
 }
-fs.writeFileSync(path.join(out, 'set.json'), JSON.stringify(set, null, 2) + '\n');
-console.log(`\nBuilt ${id}: 12 models in out/${id}/. Next: node check.mjs ${id}, then npm run preview.`);
+if (!built.length) { console.error(`✗ props.mjs made nothing for any piece yet. Start with the king.`); process.exit(1); }
+fs.writeFileSync(path.join(out, 'set.json'), JSON.stringify({ ...set, built }, null, 2) + '\n');
+if (empty.length) console.log(`\nNothing yet for: ${empty.join(', ')} (skipped). Preview what's built; check.mjs passes once all 12 are designed.`);
+console.log(`\nBuilt ${id}: ${built.length} of 12 models in out/${id}/. Next: node check.mjs ${id}, then npm run preview.`);

@@ -27,10 +27,13 @@ function geometryProblems(scene) {
     if (!o.isMesh) return;
     const g = o.geometry, pos = g.getAttribute('position'), nor = g.getAttribute('normal');
     if (!pos) return problems.push(`"${o.name}" has no positions`);
+    if (!o.matrixWorld.elements.every(Number.isFinite)) return problems.push(`"${o.name}" has a position, turn or scale that isn't a number`);
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i);
       if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || !Number.isFinite(v.z)) return problems.push(`"${o.name}" has a corner that isn't a number`);
-      box.expandByPoint(v.applyMatrix4(o.matrixWorld));
+      v.applyMatrix4(o.matrixWorld);
+      if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || !Number.isFinite(v.z)) return problems.push(`"${o.name}" ends up somewhere that isn't a number (a huge scale?)`);
+      box.expandByPoint(v);
     }
     if (nor) for (let i = 0; i < nor.count; i++) {
       v.fromBufferAttribute(nor, i);
@@ -68,6 +71,7 @@ for (const side of SIDES) for (const role of ROLES) {
   for (const p of problems) fail(p);
   if (problems.length) continue;
   const size = b.getSize(new T.Vector3());
+  if (b.isEmpty() || ![b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].every(Number.isFinite)) { fail('has no real size; build it again'); continue; }
   if (Math.abs(size.y - HEIGHTS[role]) > 0.01) fail(`height ${size.y.toFixed(3)}, should be ${HEIGHTS[role]}`);
   if (Math.abs(b.min.y) > 0.005) fail('should stand on y = 0');
   if (Math.abs((b.min.x + b.max.x) / 2) > 0.01 || Math.abs((b.min.z + b.max.z) / 2) > 0.01) fail('should be centred on x and z');
