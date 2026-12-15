@@ -4,5 +4,6 @@
   "note": "TODO: one line on what makes it yours",
   "author": "TODO: your name or handle",
   "license": "TODO: e.g. CC BY 4.0 for your props; the Catgent stays Catfooding's",
-  "coats": { "king": "violet", "queen": "pink", "rook": "calico", "bishop": "lilac", "knight": "gold", "pawn": "red" }
+  "coats": { "king": "violet", "queen": "pink", "rook": "calico", "bishop": "lilac", "knight": "gold", "pawn": "red" },
+  "pieces": {"king": "", "queen": "", "rook": "", "bishop": "", "knight": "", "pawn": ""}
 }

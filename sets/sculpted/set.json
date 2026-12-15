@@ -4,5 +4,6 @@
   "note": "Soft matte Catgent figurines: crown, tiara, castle wall, mitre, banner and a kitten.",
   "author": "Catfooding (agent:codex)",
   "license": "Catfooding artwork, all rights reserved (see NOTICE)",
-  "coats": { "king": "violet", "queen": "pink", "rook": "calico", "bishop": "lilac", "knight": "gold", "pawn": "red" }
+  "coats": { "king": "violet", "queen": "pink", "rook": "calico", "bishop": "lilac", "knight": "gold", "pawn": "red" },
+  "pieces": {"king": "Cross-topped crown, violet coat.", "queen": "Open tiara and a raised pink-padded paw.", "rook": "Hollow castle wall and calico markings.", "bishop": "Split mitre and gold crozier.", "knight": "Violet horse-head standard, gold coat.", "pawn": "Red kitten with cream eye surrounds."}
 }

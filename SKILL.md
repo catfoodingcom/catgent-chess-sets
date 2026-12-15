@@ -23,12 +23,12 @@ knight, pawn) for two sides (moon, night). Every piece is the same Catgent figur
    each, and let the person choose or change it before you write code.
 2. Start the set: copy `sets/_template` to `sets/<set-id>` (lowercase, hyphens), fill in
    `set.json`. Ask the person for their name or handle and the licence for their design (suggest
-   CC BY 4.0).
+   CC BY 4.0). `pieces` is optional: one line per role, shown in the preview's Piece view.
 3. Write `props.mjs` one role at a time, king first. After each: build, check, and ask the person
    to look in the preview. Read `sets/sculpted/props.mjs` for working examples of every helper.
 4. When all 12 pass `check.mjs`, do the eye test: the checker only checks numbers (size, height,
    file limits); it can't see whether two roles look alike or a prop floats. Ask the person to
-   try **Line-up** and **From above** in the preview, name each piece, and check every prop
+   go through **Piece** (each role close up), **Line-up** and **Board** (with **From above**) in the preview, name each piece, and check every prop
    touches the cat. Fix anything that's hard to tell apart.
 
 ## The kit (props(role, side, kit))

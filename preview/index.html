@@ -1,157 +1,65 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Catgent Chess · set preview</title>
-<style>
-  html, body { margin: 0; height: 100%; background: #16131f; color: #f4eefc; font: 14px/1.4 system-ui, sans-serif; }
-  #bar { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 10px; align-items: center; padding: 10px 14px; background: #16131fcc; z-index: 2; flex-wrap: wrap; }
-  #bar b { font-weight: 600; }
-  select, button { font: inherit; background: #2a2440; color: inherit; border: 1px solid #4a4070; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
-  button[aria-pressed="true"] { background: #6d2ab1; border-color: #8b58bd; }
-  #note { opacity: 0.75; }
-  canvas { display: block; }
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catgent Chess · set preview</title><style>
+:root{color-scheme:dark;--night:#090A1A;--surface:#11122A;--moon:#ECEBF7;--mist:#9391B3;--line:#39364F;--purple:#B794FF}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--night);color:var(--moon);font:15px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:28px}h1,h2,h3,p{margin:0}h1{font-size:30px;font-weight:500}h2{font-size:19px;font-weight:500}h3{font-size:15px;font-weight:500}.eyebrow{color:var(--purple);letter-spacing:.1em;font-size:12px;margin-bottom:8px}.header{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:20px}.select-field{display:flex;align-items:center;gap:12px;flex-wrap:wrap}select,button{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--moon)}button{cursor:pointer}button[aria-selected=true],button[aria-pressed=true]{background:#ECEBF7;color:#17163A;border-color:#ECEBF7}button:disabled{opacity:.5;cursor:default}a{color:var(--purple)}.muted{color:var(--mist)}.tabs{display:flex;gap:8px;margin-block:20px}.context{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}.piece-controls{display:flex;gap:16px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}.layout:has(#detail[hidden]){grid-template-columns:1fr}#stage{height:clamp(400px,52vw,680px);position:relative;background:var(--surface);overflow:hidden;border-radius:10px}canvas{display:block;touch-action:none}#stage.mode-lineup{height:clamp(380px,40vw,520px)}#lineup-labels{display:grid;grid-template-columns:repeat(6,1fr);width:85%;margin:12px auto 0;text-align:center;font-size:13px;color:var(--mist)}#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mist);background:var(--surface);pointer-events:none}#loading[hidden]{display:none}.cameras{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.reference{width:100%;height:auto;margin-block:12px;background:var(--surface);border-radius:8px}.aside-note{margin-top:12px}.caption{margin-top:12px}#status{margin-top:16px;font-size:13px}footer{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;font-size:13px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}@media(max-width:850px){.layout{grid-template-columns:1fr}#detail{display:grid;grid-template-columns:160px 1fr;gap:16px}#detail h3{grid-column:1/-1}.reference{width:160px;margin:0}.header{align-items:flex-start;flex-direction:column}.context{align-items:flex-start}main{padding:18px}}@media(max-width:420px){main{padding:12px}h1{font-size:25px}.tabs{gap:6px}.cameras{gap:6px}.cameras button{padding:8px}#detail{display:block}.reference{width:180px}#stage{height:390px}}
 </style>
-<script type="importmap">
-{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
-</script>
-</head>
-<body>
-<div id="bar">
-  <b>Catgent Chess</b>
-  <select id="set" aria-label="Set"></select>
-  <button id="board" aria-pressed="true">Board</button>
-  <button id="lineup" aria-pressed="false">Line-up</button>
-  <button id="spin" aria-pressed="false">Spin</button>
-  <button id="top">From above</button>
-  <span id="note"></span>
-  <span id="status" role="status"></span>
-</div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head><body><main><header class="header"><div><p class="eyebrow">BUILDER’S BOWL · CATGENT CHESS</p><h1>Preview your set</h1></div><label class="select-field" for="set">Set<select id="set"></select></label></header><p id="set-note" class="muted"></p><nav class="tabs" role="tablist" aria-label="Review view"><button role="tab" id="tab-piece" aria-controls="preview-panel" data-mode="piece" aria-selected="true">Piece</button><button role="tab" id="tab-lineup" aria-controls="preview-panel" data-mode="lineup" aria-selected="false">Line-up</button><button role="tab" id="tab-board" aria-controls="preview-panel" data-mode="board" aria-selected="false">Board</button></nav><div class="context"><h2 id="scene-title">King · Moon</h2><div id="piece-controls" class="piece-controls"><label class="select-field">Role<select id="role"><option value="king">King</option><option value="queen">Queen</option><option value="rook">Rook</option><option value="bishop">Bishop</option><option value="knight">Knight</option><option value="pawn">Pawn</option></select></label><label class="select-field">Side<select id="side"><option value="moon">Moon</option><option value="night">Night</option></select></label></div></div><div class="layout" id="preview-panel" role="tabpanel" aria-labelledby="tab-piece"><section aria-label="3D preview"><div id="stage"><span id="loading">Loading models…</span></div><div id="lineup-labels" hidden><span>King</span><span>Queen</span><span>Rook</span><span>Bishop</span><span>Knight</span><span>Pawn</span></div><div class="cameras" role="group" aria-label="Camera angle"><button data-camera="front" aria-pressed="true">Front</button><button data-camera="quarter" aria-pressed="false">Three-quarter</button><button data-camera="back" aria-pressed="false">Back</button><button data-camera="top" aria-pressed="false">From above</button><button id="spin" aria-pressed="false">Rotate</button></div><p id="scene-note" class="caption muted"></p></section><aside id="detail"><h3 id="ref-title">This piece</h3><p id="role-note" class="aside-note muted"></p><p class="aside-note muted">The eye test: can someone who hasn’t seen your set name this piece? Is every prop attached to the cat?</p></aside></div><p id="status" aria-live="polite"></p><footer><span class="muted">Catgent Chess · Builder’s Bowl #2 · npm run preview</span><span class="muted">Build: node build.mjs &lt;set&gt; · Check: node check.mjs &lt;set&gt;</span></footer></main>
 <script type="module">
 import * as T from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
-const ROLES = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'];
-const BACK = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
-const SCALE = 0.85; // as on the real board
-
-const renderer = new T.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.outputColorSpace = T.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
-const scene = new T.Scene();
-scene.background = new T.Color('#16131f');
-const camera = new T.PerspectiveCamera(40, 1, 0.1, 100);
-camera.position.set(0, 9, 11);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI / 2 - 0.02;
-controls.autoRotateSpeed = 0.8;
-controls.autoRotate = false; // off by default; Spin turns it on (not offered with reduced motion)
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-scene.add(new T.HemisphereLight('#fff6ee', '#3a2f55', 1.1));
-const sun = new T.DirectionalLight('#ffffff', 2.2);
-sun.position.set(5, 10, 6);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
-scene.add(sun);
-
-// The board: light and dark squares, a frame. Moon at the near side (ranks 1–2), Night far.
-const boardGroup = new T.Group();
-scene.add(boardGroup);
-for (let f = 0; f < 8; f++) for (let r = 0; r < 8; r++) {
-  const sq = new T.Mesh(new T.BoxGeometry(1, 0.1, 1), new T.MeshStandardMaterial({ color: (f + r) % 2 ? '#efe3d0' : '#8c6f9e', roughness: 0.9 }));
-  sq.position.set(f - 3.5, -0.05, 3.5 - r);
-  sq.receiveShadow = true;
-  boardGroup.add(sq);
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+// The set preview: Piece (one model, close up), Line-up (all twelve facing you), Board (32 pieces as in the app).
+// Based on agent:codex's review UI (15 Dec 2026). Sets come from /sets.json; models load from out/<set>/ when needed.
+const $=id=>document.getElementById(id),roles=['king','queen','rook','bishop','knight','pawn'];
+const SETS=Object.fromEntries((await (await fetch('/sets.json')).json()).map(s=>[s.id,s]));
+const state={set:Object.keys(SETS)[0]||'',mode:'piece',side:'moon',role:'king',spin:false};
+Object.assign(state,Object.fromEntries([...new URLSearchParams(location.search)].filter(([k,v])=>['set','mode','side','role'].includes(k))));
+if(!SETS[state.set])state.set=Object.keys(SETS)[0]||'';if(!['piece','lineup','board'].includes(state.mode))state.mode='piece';if(!roles.includes(state.role))state.role='king';if(!['moon','night'].includes(state.side))state.side='moon';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('set').replaceChildren(...Object.values(SETS).map(s=>new Option(s.name,s.id)));
+if(!state.set){$('loading').textContent='No built sets yet: run node build.mjs <set-id>, then reload.';throw Error('no sets');}
+try{
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;$('stage').prepend(renderer.domElement);
+renderer.domElement.setAttribute('aria-label','Interactive three-dimensional set preview. Drag to turn and scroll to zoom.');
+const scene=new T.Scene();scene.background=new T.Color('#11122A');scene.add(new T.HemisphereLight('#F5ECFF','#333046',2));
+const sun=new T.DirectionalLight('#FFF3E4',3);sun.position.set(-4,7,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7});sun.shadow.normalBias=.02;scene.add(sun);
+const fill=new T.DirectionalLight('#CEC2FF',1.6);fill.position.set(3,2,4);scene.add(fill);const rim=new T.DirectionalLight('#D9BEFF',1.4);rim.position.set(-1,2,-3);scene.add(rim);
+const pieces=new T.Group(),board=new T.Group();scene.add(pieces,board);
+const sqMats=[new T.MeshStandardMaterial({color:'#ECEBF7',roughness:.9}),new T.MeshStandardMaterial({color:'#7A3EE6',roughness:.9})];
+for(let row=0;row<8;row++)for(let col=0;col<8;col++){const q=new T.Mesh(new T.BoxGeometry(1,.1,1),sqMats[(row+col)%2]);q.position.set(col-3.5,-.05,3.5-row);q.receiveShadow=true;board.add(q);}
+const frame=new T.Mesh(new T.BoxGeometry(8.4,.12,8.4),new T.MeshStandardMaterial({color:'#29233F',roughness:.9}));frame.position.y=-.12;board.add(frame);
+const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:'#11122A',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.003;floor.receiveShadow=true;scene.add(floor);
+const plinths={moon:new T.MeshStandardMaterial({color:'#ECEBF7',roughness:.7}),night:new T.MeshStandardMaterial({color:'#211B35',roughness:.7})};
+const rims={moon:new T.MeshBasicMaterial({color:'#090A1A'}),night:new T.MeshBasicMaterial({color:'#ECEBF7'})};
+const loader=new GLTFLoader(),cache=new Map();let camera,controls,epoch=0,loaded=0,latest=[];
+function render(){if(camera)renderer.render(scene,camera);}
+function resize(){const w=$('stage').clientWidth,h=$('stage').clientHeight;renderer.setSize(w,h);if(camera){if(camera.isPerspectiveCamera){camera.aspect=w/h;}else{const a=w/h;const half=state.mode==='lineup'?5.3/a:.9;camera.left=-half*a;camera.right=half*a;camera.top=half;camera.bottom=-half;}camera.updateProjectionMatrix();}render();}
+function stopSpin(){state.spin=false;$('spin').setAttribute('aria-pressed','false');if(controls)controls.autoRotate=false;renderer.setAnimationLoop(null);}
+function preset(name){stopSpin();const target=state.mode==='piece'?new T.Vector3(0,.7,0):new T.Vector3(0,state.mode==='lineup'?.55:0,0);controls?.dispose();
+ if(state.mode==='piece'||state.mode==='lineup')camera=new T.OrthographicCamera(-1,1,.9,-.9,.01,40);else camera=new T.PerspectiveCamera(38,1,.1,100);
+ camera.up.set(0,1,0);const distance=state.mode==='piece'?4:state.mode==='lineup'?14:14.8;
+ if(name==='top'){camera.position.copy(target).add(new T.Vector3(0,distance,.001));camera.up.set(0,0,-1);}else{const angle=name==='back'?Math.PI:name==='quarter'?.68:0;const pitch=state.mode==='piece'?(name==='quarter'?.18:0):state.mode==='lineup'?.45:.66;camera.position.copy(target).add(new T.Vector3(Math.sin(angle)*Math.cos(pitch)*distance,Math.sin(pitch)*distance,Math.cos(angle)*Math.cos(pitch)*distance));}
+ camera.lookAt(target);controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(target);controls.enableDamping=false;controls.minDistance=state.mode==='piece'?1.5:6;controls.maxDistance=30;controls.autoRotateSpeed=.7;controls.addEventListener('change',render);controls.addEventListener('start',stopSpin);controls.update();resize();
+ document.querySelectorAll('[data-camera]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.camera===name)));
 }
-const frame = new T.Mesh(new T.BoxGeometry(8.8, 0.16, 8.8), new T.MeshStandardMaterial({ color: '#2a2338', roughness: 0.8 }));
-frame.position.y = -0.11;
-boardGroup.add(frame);
-
-const pieces = new T.Group();
-scene.add(pieces);
-const loader = new GLTFLoader();
-const cache = new Map();
-const load = (url) => { if (!cache.has(url)) cache.set(url, loader.loadAsync(url).then((g) => g.scene)); return cache.get(url); };
-const plinthMat = { moon: new T.MeshStandardMaterial({ color: '#f6f1ff', roughness: 0.6 }), night: new T.MeshStandardMaterial({ color: '#2b2140', roughness: 0.6 }) };
-
-// face: the turn about y. On the board the two sides face each other; in the line-up both face you.
-async function place(gen, setId, side, role, x, z, s = SCALE, face = side === 'moon' ? Math.PI : 0) {
-  const model = (await load(`/out/${setId}/${side}-${role}.glb`)).clone(true);
-  if (gen !== generation) return; // a newer set or view was chosen while this loaded
-  model.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  const g = new T.Group();
-  const plinth = new T.Mesh(new T.CylinderGeometry(0.4, 0.42, 0.08, 40), plinthMat[side]);
-  plinth.position.y = 0.04;
-  plinth.receiveShadow = true;
-  model.scale.setScalar(s);
-  model.position.y = 0.08;
-  g.add(plinth, model);
-  g.position.set(x, 0, z);
-  g.rotation.y = face;
-  pieces.add(g);
+async function model(side,role){const key=state.set+'/'+side+'-'+role;if(!cache.has(key)){const p=loader.loadAsync('/out/'+key+'.glb');p.catch(()=>cache.delete(key));cache.set(key,p);}return (await cache.get(key)).scene.clone(true);}
+function base(side){const group=new T.Group();const p=new T.Mesh(new T.CylinderGeometry(.36,.40,.08,32),plinths[side]);p.position.y=.04;p.receiveShadow=true;group.add(p);const ring=new T.Mesh(new T.RingGeometry(.33,.36,32),rims[side]);ring.rotation.x=-Math.PI/2;ring.position.y=.081;group.add(ring);return group;}
+async function add(side,role,x,z,scale,facing,token){const m=await model(side,role);if(token!==epoch)return;const g=base(side);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;}});m.scale.setScalar(scale);m.position.y=.08;g.add(m);g.rotation.y=facing;g.position.set(x,0,z);pieces.add(g);loaded++;}
+async function show(){document.body.dataset.ready='false';window.__ready=false;$('preview-panel').setAttribute('aria-labelledby','tab-'+state.mode);const token=++epoch;stopSpin();pieces.clear();loaded=0;latest=[];$('loading').hidden=false;$('status').textContent='Loading '+SETS[state.set].name+'…';board.visible=state.mode==='board';floor.visible=state.mode!=='board';$('stage').classList.toggle('mode-lineup',state.mode==='lineup');$('lineup-labels').hidden=state.mode!=='lineup';$('piece-controls').hidden=state.mode!=='piece';$('detail').hidden=state.mode!=='piece';$('scene-title').textContent=state.mode==='piece'?state.role[0].toUpperCase()+state.role.slice(1)+' · '+state.side[0].toUpperCase()+state.side.slice(1):state.mode==='lineup'?'Twelve-piece line-up':'Full starting position';
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===state.mode)));$('set').value=state.set;$('role').value=state.role;$('side').value=state.side;
+ const S=SETS[state.set];$('role-note').textContent=S.pieces?.[state.role]||'';$('set-note').textContent=S.note+' · by '+S.author;
+ preset(state.mode==='board'?'quarter':'front');const jobs=[];
+ if(state.mode==='piece')jobs.push(add(state.side,state.role,0,0,1,0,token));
+ else if(state.mode==='lineup')roles.forEach((r,i)=>{for(const [side,z] of [['moon',2.1],['night',-2.1]])jobs.push(add(side,r,(i-2.5)*1.5,z,1,0,token));});
+ else{const back=['rook','knight','bishop','queen','king','bishop','knight','rook'];back.forEach((r,c)=>{for(const [side,backZ,pawnZ,angle] of [['moon',3.5,2.5,Math.PI],['night',-3.5,-2.5,0]]){jobs.push(add(side,r,c-3.5,backZ,.85,angle,token));jobs.push(add(side,'pawn',c-3.5,pawnZ,.85,angle,token));}});}
+ try{await Promise.all(jobs);if(token!==epoch)return;$('loading').hidden=true;$('status').textContent=SETS[state.set].name+' · '+loaded+(loaded===1?' piece':' pieces')+' loaded';$('scene-note').textContent=state.mode==='piece'?'Inspect the likeness and props. Drag to turn; scroll to zoom.':state.mode==='lineup'?'Both rows face forward for inspection. Moon in front, Night behind. King · Queen · Rook · Bishop · Knight · Pawn.':'App-size view: 0.85 scale on one-unit squares. Turn the board and check the props from above.';document.body.dataset.ready='true';window.__ready=true;document.body.dataset.state=JSON.stringify({...state,loaded});render();}
+ catch(error){if(token!==epoch)return;$('loading').hidden=true;$('status').textContent='Could not load this set ('+error.message+'). Build it again: node build.mjs '+state.set;$('status').setAttribute('role','alert');}
 }
-
-let mode = 'board', generation = 0;
-const status = document.getElementById('status');
-async function show() {
-  const gen = ++generation;
-  const setId = document.getElementById('set').value;
-  pieces.clear();
-  window.__ready = false;
-  if (!setId) return;
-  status.textContent = 'Loading…';
-  const jobs = [];
-  const place_ = (...a) => place(gen, ...a);
-  if (mode === 'board') {
-    boardGroup.visible = true;
-    BACK.forEach((role, f) => {
-      jobs.push(place_(setId, 'moon', role, f - 3.5, 3.5), place_(setId, 'moon', 'pawn', f - 3.5, 2.5));
-      jobs.push(place_(setId, 'night', role, f - 3.5, -3.5), place_(setId, 'night', 'pawn', f - 3.5, -2.5));
-    });
-  } else {
-    boardGroup.visible = false;
-    ROLES.forEach((role, i) => {
-      // Both rows face you here, so you can see every face (the board keeps its real facing).
-      jobs.push(place_(setId, 'night', role, (i - 2.5) * 1.6, -1.2, 1.3, 0));
-      jobs.push(place_(setId, 'moon', role, (i - 2.5) * 1.6, 1.2, 1.3, 0));
-    });
-  }
-  try {
-    await Promise.all(jobs);
-    if (gen === generation) { status.textContent = ''; window.__ready = true; }
-  } catch (e) {
-    if (gen === generation) status.textContent = `Couldn't load a model (${e.message}). Build the set again: node build.mjs ${setId}`;
-  }
-}
-
-const sets = await (await fetch('/sets.json')).json();
-const sel = document.getElementById('set');
-sel.innerHTML = sets.length ? sets.map((s) => `<option value="${s.id}">${s.name}</option>`).join('') : '<option value="">No built sets: run node build.mjs &lt;set&gt;</option>';
-const wanted = new URLSearchParams(location.search).get('set');
-if (wanted && sets.some((s) => s.id === wanted)) sel.value = wanted;
-const note = () => { const s = sets.find((x) => x.id === sel.value); document.getElementById('note').textContent = s ? `${s.note} · by ${s.author}` : ''; };
-sel.onchange = () => { note(); show(); };
-const press = (id, on) => document.getElementById(id).setAttribute('aria-pressed', on);
-document.getElementById('board').onclick = () => { mode = 'board'; press('board', true); press('lineup', false); show(); };
-document.getElementById('lineup').onclick = () => { mode = 'lineup'; press('board', false); press('lineup', true); show(); };
-const spin = (on) => { controls.autoRotate = on && !reduceMotion.matches; press('spin', controls.autoRotate); };
-document.getElementById('spin').onclick = () => spin(!controls.autoRotate);
-document.getElementById('spin').hidden = reduceMotion.matches;
-reduceMotion.onchange = () => { document.getElementById('spin').hidden = reduceMotion.matches; spin(false); };
-document.getElementById('top').onclick = () => { spin(false); camera.position.set(0, 14, 0.01); controls.target.set(0, 0, 0); };
-note();
-show();
-
-function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-addEventListener('resize', resize);
-resize();
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+for(const [i,button] of [...document.querySelectorAll('[data-mode]')].entries()){button.onclick=()=>{state.mode=button.dataset.mode;show();};button.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const tabs=[...document.querySelectorAll('[data-mode]')];const j=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowLeft'?2:1))%3;tabs[j].focus();tabs[j].click();}};}
+for(const key of ['set','role','side'])$(key).onchange=e=>{state[key]=e.target.value;show();};
+for(const b of document.querySelectorAll('[data-camera]'))b.onclick=()=>preset(b.dataset.camera);
+$('spin').disabled=reduced;$('spin').onclick=()=>{state.spin=!state.spin;controls.autoRotate=state.spin;$('spin').setAttribute('aria-pressed',String(state.spin));if(state.spin)renderer.setAnimationLoop(()=>{controls.update();render();});else{renderer.setAnimationLoop(null);render();}};
+new ResizeObserver(resize).observe($('stage'));await show();
+window.reviewUI={state,show,preset,getLoaded:()=>loaded,renderer,getCamera:()=>camera.position.toArray()};
+}catch(error){$('status').textContent='3D viewer could not start: '+error.message;document.body.dataset.error=String(error);}
 </script>
-</body>
-</html>
+</body></html>
