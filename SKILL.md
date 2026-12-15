@@ -13,6 +13,10 @@ knight, pawn) for two sides (moon, night). Two tracks:
 - **Open design** (`sets/_template-own`, `"figure": "own"` in set.json): no Catgent; `props.mjs`
   makes the whole piece (the person's own cat, pixel art, anything). `kit.materials`, `coat` and
   `anchors` are empty here; the piece is scaled to its role's height and centred at the end.
+  The person can also bring models made in a 3D tool: `sets/<id>/models/<role>.glb` (or
+  `<side>-<role>.glb`), self-contained glTF Binary, plain colours, no textures or compression.
+  Then `props.mjs` is optional and gets the model as `kit.model`. See START-HERE.md,
+  "Bring your own model". If a model fails, the build says why; help them re-export it.
 
 ## Commands (run from the repo folder; `npm install` once)
 
@@ -58,7 +62,9 @@ knight, pawn) for two sides (moon, night). Two tracks:
   anchors are read-only in props, and the build stops if props change the cat. If the person wants to
   change the cat itself (face, body, coat colours) on the Catgent track, explain that the
   Catgent's look is fixed there, and offer a prop or the open design track instead.
-- Original designs only: nothing copied from a chess set, game, film or brand, no logos.
+- Original designs only: nothing copied from a chess set, game, film or brand, no logos. A model
+  the person brings must be theirs or licensed for sharing and changes; never fetch a model from
+  the web for them without checking its licence with them.
 - Plain colours only, no textures or images; stay within the limits `check.mjs` enforces.
 - Sharing: the person shares `set.json` and `props.mjs` (their work). Catgent-track models contain
   the Catgent, Catfooding's artwork: they stay on the person's machine. Open-design models are

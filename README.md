@@ -9,7 +9,8 @@ Two ways to play:
   the king's crown, the queen's tiara, the rook's castle, the bishop's mitre, the knight's banner,
   something for the kitten pawn. The quickest start.
 - **Open design.** Make the whole piece yourself: your own cat, a pixel figure, or something that
-  isn't a cat at all.
+  isn't a cat at all. Build it in code with your agent, or bring models you made in a 3D tool
+  (Blender or similar) as `.glb` files.
 
 **Start here: [START-HERE.md](START-HERE.md).** This is Builder's Bowl #2.
 

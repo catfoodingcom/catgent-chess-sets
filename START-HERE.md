@@ -33,7 +33,8 @@ This repository is public, so cloning needs no GitHub account.
      Space crew, kitchen, samurai, deep sea, your city… anything that gives six roles six clearly
      different things.
    - **Open design:** you design the whole piece. Your own take on a cat, a pixel set, robots,
-     teapots: anything that still plays as chess. The `voxel` helper makes pixel art in 3D.
+     teapots: anything that still plays as chess. The `voxel` helper makes pixel art in 3D. Or
+     bring your own models: see "Bring your own model" below.
 4. **Start your set.** Copy `sets/_template` (dress the Catgent) or `sets/_template-own` (open
    design) to `sets/<your-set-id>` and fill in `set.json`: name, a one-line note, you, the licence
    for your design, and for the Catgent track a coat for each role.
@@ -66,10 +67,31 @@ plus every prop touching the cat, is yours to check by eye (**Line-up** and **Fr
 - **Light enough:** under 400 KB and 60,000 triangles a piece, 3 MB for all twelve, plain
   colours, no textures.
 
+## Bring your own model (open design)
+
+Made your pieces in Blender or another 3D tool? Put them in your set folder as glTF Binary files:
+
+```
+sets/<your-set-id>/models/king.glb         one model for both sides
+sets/<your-set-id>/models/moon-king.glb    or one per side (this wins over king.glb)
+```
+
+and `"figure": "own"` in `set.json`. `props.mjs` is optional: if you have one, your model is
+`kit.model` there, to turn, move or add to. The build scales each piece to its role's height and
+centres it, so any size works. Stand it on y = 0, facing +Z, y up (Blender's glTF export does the
+axis change for you).
+
+- **Plain colours only:** materials, no textures or images. Vertex colours are left out.
+- **One self-contained .glb,** no compression (no Draco or meshopt). Under 25 MB to start with;
+  the built piece must still pass `check.mjs` (400 KB, 60,000 triangles), so keep it simple.
+- **Kept as it stands:** no animation or rig.
+- **Yours to share:** a model you made, or one whose licence lets you share it and change it.
+  Name its maker and licence in `set.json`.
+
 ## Share it
 
-Open a pull request on this repository adding your `sets/<your-set-id>/` folder (`set.json` and
-`props.mjs` only), with a screenshot of your board. Catgent-track models contain the Catgent and
+Open a pull request on this repository adding your `sets/<your-set-id>/` folder (`set.json`,
+`props.mjs` and any `models/`), with a screenshot of your board. Catgent-track models contain the Catgent and
 stay on your machine; an open design's models are yours to share. Or
 bring it to the next Catfooding meetup. Chosen sets go into Catgent OS, where players install
 them next to the game.
