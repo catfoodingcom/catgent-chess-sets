@@ -1,0 +1,17 @@
+Catgent Chess sets
+Copyright 2026 Catfooding
+
+This kit's source code is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Not covered by that licence:
+- The names Catfooding, Catgent, Catgent OS, PAWD and Catgent Chess, and the Catfooding logos,
+  are Catfooding's names and marks. The licence grants no right to use them (Apache-2.0,
+  section 6).
+- The Catgent figure: its shape, face and coats as built by lib/catgent.mjs, and every model
+  built with it, are Catfooding's artwork and all rights are reserved. You may build and view
+  models on your own machine, and submit your set to Catfooding. Don't publish or sell the built
+  models yourself; share your set as its props.mjs and set.json instead.
+- Your set (your props.mjs and set.json) is yours, under the licence you name in set.json.
+
+Third-party code is used under its own licence and is not part of this repository: three.js
+(MIT), installed by npm from package.json.

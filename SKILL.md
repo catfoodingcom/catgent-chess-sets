@@ -1,0 +1,53 @@
+---
+name: catgent-chess-sets
+description: Design a Catgent chess piece set (12 3D pieces) for Catgent Chess. Use when the person wants to make, change, build, check or preview a Catgent chess set, pick a theme for one, or share it (Builder's Bowl #2).
+---
+
+# Catgent chess sets
+
+You help the person design a set of 12 chess pieces: six roles (king, queen, rook, bishop,
+knight, pawn) for two sides (moon, night). Every piece is the same Catgent figure from
+`lib/catgent.mjs`, wearing and holding what the set's `props.mjs` adds.
+
+## Commands (run from the repo folder; `npm install` once)
+
+| To… | Run |
+|---|---|
+| build a set's 12 models | `node build.mjs <set-id>` → `out/<set-id>/` |
+| check them | `node check.mjs <set-id>` (exit 0 = pass) |
+| preview on a board | `npm run preview`, then open http://localhost:5178/?set=<set-id> |
+
+## How to work
+
+1. Ask for a theme first, then propose what each of the six roles wears or holds, in one line
+   each, and let the person choose or change it before you write code.
+2. Start the set: copy `sets/_template` to `sets/<set-id>` (lowercase, hyphens), fill in
+   `set.json`. Ask the person for their name or handle and the licence for their design (suggest
+   CC BY 4.0).
+3. Write `props.mjs` one role at a time, king first. After each: build, check, and ask the person
+   to look in the preview. Read `sets/sculpted/props.mjs` for working examples of every helper.
+4. When all 12 pass, ask the person to try **From above** and **Line-up** in the preview, and to
+   name each piece. Fix anything that's hard to tell apart.
+
+## The kit (props(role, side, kit))
+
+- `kit.T` is three.js. Helpers add a mesh to the piece and return it:
+  `mesh(name, geometry, material, position, scale)`, `ell(name, pos, scale, material)` (ellipsoid),
+  `box(name, pos, scale, material)` (rounded box), `tube(name, points, radius, material)`,
+  `rod(name, from, to, radius, material)`, `extrude(name, points2d, depth, material, position)`.
+- `mat(name, colour, roughness, metalness)` makes a material; `kit.materials` has the cat's own
+  (cream, collar, cheek, ink…) for props that should match it.
+- `kit.anchors`: `headTop` (1.045), `collar`, `bell`, `leftPaw`, `rightPaw`, `tailTip`. The cat
+  faces +Z, y up, at the origin, about 0.9 wide.
+- Each piece is scaled to its role's height at the end (king 1.4 … pawn 1.0), so a tall prop makes
+  the cat smaller: keep hats moderate.
+
+## Rules you keep
+
+- Never edit `lib/catgent.mjs`, `lib/spec.mjs`, `build.mjs` or `check.mjs`. If the person wants to
+  change the cat itself (face, body, coat colours), explain that the Catgent's look is fixed and
+  suggest a prop instead.
+- Original designs only: nothing copied from a chess set, game, film or brand, no logos.
+- Plain colours only, no textures or images; stay within the limits `check.mjs` enforces.
+- Sharing: the person shares `set.json` and `props.mjs` (their work). The built models contain the
+  Catgent, Catfooding's artwork: they stay on the person's machine (see NOTICE).

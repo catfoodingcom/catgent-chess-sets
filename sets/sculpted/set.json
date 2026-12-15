@@ -1,0 +1,8 @@
+{
+  "id": "sculpted",
+  "name": "Sculpted Catgents",
+  "note": "Soft matte Catgent figurines: crown, tiara, castle wall, mitre, banner and a kitten.",
+  "author": "Catfooding (agent:codex)",
+  "license": "Catfooding artwork, see ART-LICENSE.md",
+  "coats": { "king": "violet", "queen": "pink", "rook": "calico", "bishop": "lilac", "knight": "gold", "pawn": "red" }
+}

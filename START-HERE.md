@@ -1,0 +1,69 @@
+# Start here: design a Catgent chess set
+
+Builder's Bowl #2. With your coding agent, design twelve 3D chess pieces for Catgent Chess and
+see them on a board in your browser. No wallet, no chain, nothing to pay.
+
+## You need
+
+- Node.js 20 or newer
+- A coding agent that can read files and run commands on your machine (Claude Code, Codex or
+  similar). A chat-only assistant can explain the steps but can't build the pieces.
+- A browser, to preview your set.
+
+## The quickest start
+
+Open your agent and paste this:
+
+> Clone https://github.com/catfoodingcom/catgent-chess-sets into a new folder for it (suggest
+> where first). Then read START-HERE.md and SKILL.md and walk me through designing my own
+> Catgent chess set. Start by asking me for a theme. Keep going on your own; stop only when you
+> need my answer or my choice between designs.
+
+This repository is public, so cloning needs no GitHub account.
+
+## The steps
+
+1. **Get the kit.** `git clone https://github.com/catfoodingcom/catgent-chess-sets`, then
+   `npm install` in the folder. Or use the green **Code** button, then **Download ZIP**.
+2. **See the example.** `node build.mjs sculpted`, then `npm run preview` and open the address it
+   prints. That's the Sculpted Catgents set, the one in the app today. Drag to turn the board.
+3. **Pick a theme.** Space crew, kitchen, samurai, garden, deep sea, your city… Anything that
+   gives six roles six clearly different things to wear or hold.
+4. **Start your set.** Copy `sets/_template` to `sets/<your-set-id>` and fill in `set.json`:
+   name, a one-line note, you, the licence for your design, and a coat for each role.
+5. **Design the pieces.** Ask your agent to write `props.mjs` piece by piece, king first. Build
+   and preview after each one.
+6. **Check it.** `node check.mjs <your-set-id>` until all 12 pass.
+7. **Look from far and from above.** In the preview, press **From above** and **Line-up**. Can you
+   tell every piece apart at a glance? That's the real test.
+8. **Share it.** See below.
+
+## The challenge
+
+Make a set where **every piece reads at a glance**, from the side and from above, and **the
+theme holds all six roles together**.
+
+You've done it when `check.mjs` passes, and someone who hasn't seen your set can name each piece
+on the board in the preview without help.
+
+## Rules
+
+- **The Catgent stays the Catgent.** `lib/catgent.mjs` is fixed: the face, the body, the coats.
+  Your set changes what's around the cat: hats, crowns, props in its paws, things on its back,
+  materials and colours of those props.
+- **Your own design:** not copied from any chess set, game, film or brand.
+- **One look per role,** and the two sides (Moon and Night) stand on light and dark plinths the
+  board adds. You can make the sides differ too.
+- **Light enough:** under 400 KB and 60,000 triangles a piece, plain colours, no textures.
+
+## Share it
+
+Open a pull request on this repository adding your `sets/<your-set-id>/` folder (`set.json` and
+`props.mjs` only; the built models stay on your machine), with a screenshot of your board. Or
+bring it to the next Catfooding meetup. Chosen sets go into Catgent OS, where players install
+them next to the game.
+
+## If something stops
+
+The scripts say what's wrong and what to do. A props.mjs error names the line; `check.mjs` names
+the piece and the problem. Ask your agent to fix it and build again.

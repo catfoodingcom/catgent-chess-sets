@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catgent Chess · set preview</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #16131f; color: #f4eefc; font: 14px/1.4 system-ui, sans-serif; }
+  #bar { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 10px; align-items: center; padding: 10px 14px; background: #16131fcc; z-index: 2; flex-wrap: wrap; }
+  #bar b { font-weight: 600; }
+  select, button { font: inherit; background: #2a2440; color: inherit; border: 1px solid #4a4070; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+  button[aria-pressed="true"] { background: #6d2ab1; border-color: #8b58bd; }
+  #note { opacity: 0.75; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="bar">
+  <b>Catgent Chess</b>
+  <select id="set" aria-label="Set"></select>
+  <button id="board" aria-pressed="true">Board</button>
+  <button id="lineup" aria-pressed="false">Line-up</button>
+  <button id="spin" aria-pressed="true">Spin</button>
+  <button id="top">From above</button>
+  <span id="note"></span>
+</div>
+<script type="module">
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const ROLES = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'];
+const BACK = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
+const SCALE = 0.85; // as on the real board
+
+const renderer = new T.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.outputColorSpace = T.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new T.Scene();
+scene.background = new T.Color('#16131f');
+const camera = new T.PerspectiveCamera(40, 1, 0.1, 100);
+camera.position.set(0, 9, 11);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2 - 0.02;
+controls.autoRotateSpeed = 0.8;
+controls.autoRotate = true;
+scene.add(new T.HemisphereLight('#fff6ee', '#3a2f55', 1.1));
+const sun = new T.DirectionalLight('#ffffff', 2.2);
+sun.position.set(5, 10, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
+scene.add(sun);
+
+// The board: light and dark squares, a frame. Moon at the near side (ranks 1–2), Night far.
+const boardGroup = new T.Group();
+scene.add(boardGroup);
+for (let f = 0; f < 8; f++) for (let r = 0; r < 8; r++) {
+  const sq = new T.Mesh(new T.BoxGeometry(1, 0.1, 1), new T.MeshStandardMaterial({ color: (f + r) % 2 ? '#efe3d0' : '#8c6f9e', roughness: 0.9 }));
+  sq.position.set(f - 3.5, -0.05, 3.5 - r);
+  sq.receiveShadow = true;
+  boardGroup.add(sq);
+}
+const frame = new T.Mesh(new T.BoxGeometry(8.8, 0.16, 8.8), new T.MeshStandardMaterial({ color: '#2a2338', roughness: 0.8 }));
+frame.position.y = -0.11;
+boardGroup.add(frame);
+
+const pieces = new T.Group();
+scene.add(pieces);
+const loader = new GLTFLoader();
+const cache = new Map();
+const load = (url) => { if (!cache.has(url)) cache.set(url, loader.loadAsync(url).then((g) => g.scene)); return cache.get(url); };
+const plinthMat = { moon: new T.MeshStandardMaterial({ color: '#f6f1ff', roughness: 0.6 }), night: new T.MeshStandardMaterial({ color: '#2b2140', roughness: 0.6 }) };
+
+async function place(setId, side, role, x, z, s = SCALE) {
+  const model = (await load(`/out/${setId}/${side}-${role}.glb`)).clone(true);
+  model.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  const g = new T.Group();
+  const plinth = new T.Mesh(new T.CylinderGeometry(0.4, 0.42, 0.08, 40), plinthMat[side]);
+  plinth.position.y = 0.04;
+  plinth.receiveShadow = true;
+  model.scale.setScalar(s);
+  model.position.y = 0.08;
+  g.add(plinth, model);
+  g.position.set(x, 0, z);
+  g.rotation.y = side === 'moon' ? Math.PI : 0; // the two sides face each other
+  pieces.add(g);
+}
+
+let mode = 'board';
+async function show() {
+  const setId = document.getElementById('set').value;
+  pieces.clear();
+  if (!setId) return;
+  const jobs = [];
+  if (mode === 'board') {
+    boardGroup.visible = true;
+    BACK.forEach((role, f) => {
+      jobs.push(place(setId, 'moon', role, f - 3.5, 3.5), place(setId, 'moon', 'pawn', f - 3.5, 2.5));
+      jobs.push(place(setId, 'night', role, f - 3.5, -3.5), place(setId, 'night', 'pawn', f - 3.5, -2.5));
+    });
+  } else {
+    boardGroup.visible = false;
+    ROLES.forEach((role, i) => {
+      jobs.push(place(setId, 'moon', role, (i - 2.5) * 1.6, 1.2, 1.3));
+      jobs.push(place(setId, 'night', role, (i - 2.5) * 1.6, -1.2, 1.3));
+    });
+  }
+  await Promise.all(jobs);
+}
+
+const sets = await (await fetch('/sets.json')).json();
+const sel = document.getElementById('set');
+sel.innerHTML = sets.length ? sets.map((s) => `<option value="${s.id}">${s.name}</option>`).join('') : '<option value="">No built sets: run node build.mjs &lt;set&gt;</option>';
+const wanted = new URLSearchParams(location.search).get('set');
+if (wanted && sets.some((s) => s.id === wanted)) sel.value = wanted;
+const note = () => { const s = sets.find((x) => x.id === sel.value); document.getElementById('note').textContent = s ? `${s.note} · by ${s.author}` : ''; };
+sel.onchange = () => { note(); show(); };
+const press = (id, on) => document.getElementById(id).setAttribute('aria-pressed', on);
+document.getElementById('board').onclick = () => { mode = 'board'; press('board', true); press('lineup', false); show(); };
+document.getElementById('lineup').onclick = () => { mode = 'lineup'; press('board', false); press('lineup', true); show(); };
+document.getElementById('spin').onclick = (e) => { controls.autoRotate = !controls.autoRotate; press('spin', controls.autoRotate); };
+document.getElementById('top').onclick = () => { camera.position.set(0, 14, 0.01); controls.target.set(0, 0, 0); };
+note();
+show();
+
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+resize();
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+window.__ready = true;
+</script>
+</body>
+</html>
