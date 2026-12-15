@@ -26,8 +26,10 @@ knight, pawn) for two sides (moon, night). Every piece is the same Catgent figur
    CC BY 4.0).
 3. Write `props.mjs` one role at a time, king first. After each: build, check, and ask the person
    to look in the preview. Read `sets/sculpted/props.mjs` for working examples of every helper.
-4. When all 12 pass, ask the person to try **From above** and **Line-up** in the preview, and to
-   name each piece. Fix anything that's hard to tell apart.
+4. When all 12 pass `check.mjs`, do the eye test: the checker only checks numbers (size, height,
+   file limits); it can't see whether two roles look alike or a prop floats. Ask the person to
+   try **Line-up** and **From above** in the preview, name each piece, and check every prop
+   touches the cat. Fix anything that's hard to tell apart.
 
 ## The kit (props(role, side, kit))
 
@@ -35,8 +37,9 @@ knight, pawn) for two sides (moon, night). Every piece is the same Catgent figur
   `mesh(name, geometry, material, position, scale)`, `ell(name, pos, scale, material)` (ellipsoid),
   `box(name, pos, scale, material)` (rounded box), `tube(name, points, radius, material)`,
   `rod(name, from, to, radius, material)`, `extrude(name, points2d, depth, material, position)`.
-- `mat(name, colour, roughness, metalness)` makes a material; `kit.materials` has the cat's own
-  (cream, collar, cheek, ink…) for props that should match it.
+- `mat(name, colour, roughness, metalness)` makes a material; `kit.materials` has copies of the
+  cat's own (cream, collar, cheek, ink…) for props that should match it. Changing a copy changes
+  only your props, never the cat.
 - `kit.anchors`: `headTop` (1.045), `collar`, `bell`, `leftPaw`, `rightPaw`, `tailTip`. The cat
   faces +Z, y up, at the origin, about 0.9 wide.
 - Each piece is scaled to its role's height at the end (king 1.4 … pawn 1.0), so a tall prop makes
@@ -44,7 +47,8 @@ knight, pawn) for two sides (moon, night). Every piece is the same Catgent figur
 
 ## Rules you keep
 
-- Never edit `lib/catgent.mjs`, `lib/spec.mjs`, `build.mjs` or `check.mjs`. If the person wants to
+- Never edit `lib/catgent.mjs`, `lib/spec.mjs`, `build.mjs` or `check.mjs`. The cat, coats and
+  anchors are read-only in props, and the build stops if props change the cat. If the person wants to
   change the cat itself (face, body, coat colours), explain that the Catgent's look is fixed and
   suggest a prop instead.
 - Original designs only: nothing copied from a chess set, game, film or brand, no logos.

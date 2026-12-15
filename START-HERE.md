@@ -44,7 +44,8 @@ Make a set where **every piece reads at a glance**, from the side and from above
 theme holds all six roles together**.
 
 You've done it when `check.mjs` passes, and someone who hasn't seen your set can name each piece
-on the board in the preview without help.
+on the board in the preview without help. The checker only checks numbers; that second part,
+plus every prop touching the cat, is yours to check by eye (**Line-up** and **From above**).
 
 ## Rules
 
@@ -54,7 +55,8 @@ on the board in the preview without help.
 - **Your own design:** not copied from any chess set, game, film or brand.
 - **One look per role,** and the two sides (Moon and Night) stand on light and dark plinths the
   board adds. You can make the sides differ too.
-- **Light enough:** under 400 KB and 60,000 triangles a piece, plain colours, no textures.
+- **Light enough:** under 400 KB and 60,000 triangles a piece, 3 MB for all twelve, plain
+  colours, no textures.
 
 ## Share it
 

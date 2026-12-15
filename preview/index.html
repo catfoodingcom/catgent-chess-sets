@@ -23,9 +23,10 @@
   <select id="set" aria-label="Set"></select>
   <button id="board" aria-pressed="true">Board</button>
   <button id="lineup" aria-pressed="false">Line-up</button>
-  <button id="spin" aria-pressed="true">Spin</button>
+  <button id="spin" aria-pressed="false">Spin</button>
   <button id="top">From above</button>
   <span id="note"></span>
+  <span id="status" role="status"></span>
 </div>
 <script type="module">
 import * as T from 'three';
@@ -49,7 +50,8 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI / 2 - 0.02;
 controls.autoRotateSpeed = 0.8;
-controls.autoRotate = true;
+controls.autoRotate = false; // off by default; Spin turns it on (not offered with reduced motion)
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 scene.add(new T.HemisphereLight('#fff6ee', '#3a2f55', 1.1));
 const sun = new T.DirectionalLight('#ffffff', 2.2);
 sun.position.set(5, 10, 6);
@@ -78,8 +80,10 @@ const cache = new Map();
 const load = (url) => { if (!cache.has(url)) cache.set(url, loader.loadAsync(url).then((g) => g.scene)); return cache.get(url); };
 const plinthMat = { moon: new T.MeshStandardMaterial({ color: '#f6f1ff', roughness: 0.6 }), night: new T.MeshStandardMaterial({ color: '#2b2140', roughness: 0.6 }) };
 
-async function place(setId, side, role, x, z, s = SCALE) {
+// face: the turn about y. On the board the two sides face each other; in the line-up both face you.
+async function place(gen, setId, side, role, x, z, s = SCALE, face = side === 'moon' ? Math.PI : 0) {
   const model = (await load(`/out/${setId}/${side}-${role}.glb`)).clone(true);
+  if (gen !== generation) return; // a newer set or view was chosen while this loaded
   model.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   const g = new T.Group();
   const plinth = new T.Mesh(new T.CylinderGeometry(0.4, 0.42, 0.08, 40), plinthMat[side]);
@@ -89,30 +93,41 @@ async function place(setId, side, role, x, z, s = SCALE) {
   model.position.y = 0.08;
   g.add(plinth, model);
   g.position.set(x, 0, z);
-  g.rotation.y = side === 'moon' ? Math.PI : 0; // the two sides face each other
+  g.rotation.y = face;
   pieces.add(g);
 }
 
-let mode = 'board';
+let mode = 'board', generation = 0;
+const status = document.getElementById('status');
 async function show() {
+  const gen = ++generation;
   const setId = document.getElementById('set').value;
   pieces.clear();
+  window.__ready = false;
   if (!setId) return;
+  status.textContent = 'Loading…';
   const jobs = [];
+  const place_ = (...a) => place(gen, ...a);
   if (mode === 'board') {
     boardGroup.visible = true;
     BACK.forEach((role, f) => {
-      jobs.push(place(setId, 'moon', role, f - 3.5, 3.5), place(setId, 'moon', 'pawn', f - 3.5, 2.5));
-      jobs.push(place(setId, 'night', role, f - 3.5, -3.5), place(setId, 'night', 'pawn', f - 3.5, -2.5));
+      jobs.push(place_(setId, 'moon', role, f - 3.5, 3.5), place_(setId, 'moon', 'pawn', f - 3.5, 2.5));
+      jobs.push(place_(setId, 'night', role, f - 3.5, -3.5), place_(setId, 'night', 'pawn', f - 3.5, -2.5));
     });
   } else {
     boardGroup.visible = false;
     ROLES.forEach((role, i) => {
-      jobs.push(place(setId, 'moon', role, (i - 2.5) * 1.6, 1.2, 1.3));
-      jobs.push(place(setId, 'night', role, (i - 2.5) * 1.6, -1.2, 1.3));
+      // Both rows face you here, so you can see every face (the board keeps its real facing).
+      jobs.push(place_(setId, 'night', role, (i - 2.5) * 1.6, -1.2, 1.3, 0));
+      jobs.push(place_(setId, 'moon', role, (i - 2.5) * 1.6, 1.2, 1.3, 0));
     });
   }
-  await Promise.all(jobs);
+  try {
+    await Promise.all(jobs);
+    if (gen === generation) { status.textContent = ''; window.__ready = true; }
+  } catch (e) {
+    if (gen === generation) status.textContent = `Couldn't load a model (${e.message}). Build the set again: node build.mjs ${setId}`;
+  }
 }
 
 const sets = await (await fetch('/sets.json')).json();
@@ -125,8 +140,11 @@ sel.onchange = () => { note(); show(); };
 const press = (id, on) => document.getElementById(id).setAttribute('aria-pressed', on);
 document.getElementById('board').onclick = () => { mode = 'board'; press('board', true); press('lineup', false); show(); };
 document.getElementById('lineup').onclick = () => { mode = 'lineup'; press('board', false); press('lineup', true); show(); };
-document.getElementById('spin').onclick = (e) => { controls.autoRotate = !controls.autoRotate; press('spin', controls.autoRotate); };
-document.getElementById('top').onclick = () => { camera.position.set(0, 14, 0.01); controls.target.set(0, 0, 0); };
+const spin = (on) => { controls.autoRotate = on && !reduceMotion.matches; press('spin', controls.autoRotate); };
+document.getElementById('spin').onclick = () => spin(!controls.autoRotate);
+document.getElementById('spin').hidden = reduceMotion.matches;
+reduceMotion.onchange = () => { document.getElementById('spin').hidden = reduceMotion.matches; spin(false); };
+document.getElementById('top').onclick = () => { spin(false); camera.position.set(0, 14, 0.01); controls.target.set(0, 0, 0); };
 note();
 show();
 
@@ -134,7 +152,6 @@ function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = i
 addEventListener('resize', resize);
 resize();
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
-window.__ready = true;
 </script>
 </body>
 </html>
