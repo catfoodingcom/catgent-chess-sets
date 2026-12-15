@@ -82,11 +82,43 @@ centres it, so any size works. Stand it on y = 0, facing +Z, y up (Blender's glT
 axis change for you).
 
 - **Plain colours only:** materials, no textures or images. Vertex colours are left out.
-- **One self-contained .glb,** no compression (no Draco or meshopt). Under 25 MB to start with;
-  the built piece must still pass `check.mjs` (400 KB, 60,000 triangles), so keep it simple.
+  Kept from each material: colour, roughness, metalness, glow, see-through and two-sided.
+- **One self-contained .glb,** no compression (no Draco or meshopt), no instancing. Under 25 MB
+  and a million triangles to load; the built piece must still pass `check.mjs` (400 KB, 60,000
+  triangles), and the build warns as soon as a model is over that.
 - **Kept as it stands:** no animation or rig.
-- **Yours to share:** a model you made, or one whose licence lets you share it and change it.
-  Name its maker and licence in `set.json`.
+- **`props.mjs`:** the open-design template's example king stays out when a model is there; delete
+  the file if you don't need it.
+
+### From Blender, step by step
+
+1. Model one piece, facing the front view (Blender's −Y; the export turns it to +Z). Size and
+   position don't matter: the build stands it on the board and scales it.
+2. Give it materials with a plain **Base Color** (no image textures). Apply modifiers you want
+   kept; use **Decimate** if it's heavy.
+3. Select only that piece. **File → Export → glTF 2.0**: Format **glTF Binary (.glb)**, Include → Limit to
+   **Selected Objects**, Mesh **Apply Modifiers**, Compression **off**, Animation **off**.
+4. Save it as `sets/<your-set-id>/models/king.glb` (or `moon-king.glb` for one side).
+5. `node build.mjs <your-set-id>`, then `npm run preview`. Fix, export again, repeat.
+
+Building with only some pieces done is normal: the build skips the empty roles and the preview
+shows what's there ("not designed yet"). `check.mjs` fails until all 12 are in; once they are, a
+failure there is a real problem to fix (size, height, triangles).
+
+### Someone else's model
+
+A model you didn't make needs a licence that lets you share it and change it, and you keep its
+maker's name and licence with it. Your set's `license` covers your own work; theirs stays theirs.
+List each one in `set.json`:
+
+```json
+"credits": [
+  { "model": "models/knight.glb", "maker": "A. Maker", "license": "CC BY 4.0", "source": "https://…" },
+  { "model": "models/rook.glb", "maker": "B. Maker", "license": "CC0" }
+]
+```
+
+Keep any licence or notice file that came with a model next to it in `models/`.
 
 ## Share it
 

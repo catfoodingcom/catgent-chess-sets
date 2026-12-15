@@ -12,7 +12,11 @@
 // Pixel style: voxel(name, rows, { character: material }, { size }) turns rows of characters into
 // cubes. Look at sets/sculpted/props.mjs for the other helpers.
 
+// Bringing your own models (models/*.glb)? Then you may not need this file at all: delete it.
+// If you keep it, your model is kit.model here; the example king below stays out of the way.
+
 export default function props(role, side, kit) {
+  if (kit.model) return; // a model from models/ is this piece: nothing to add (turn or add to it here if you like)
   const { T, mat, mesh, ell, box, tube, rod, extrude, voxel } = kit;
   const gold = mat('Gold', '#F3BD35', 0.48, 0.3);
   const body = mat('Body', side === 'moon' ? '#ECEBF7' : '#3B2E5A');

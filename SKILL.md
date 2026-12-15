@@ -64,7 +64,8 @@ knight, pawn) for two sides (moon, night). Two tracks:
   Catgent's look is fixed there, and offer a prop or the open design track instead.
 - Original designs only: nothing copied from a chess set, game, film or brand, no logos. A model
   the person brings must be theirs or licensed for sharing and changes; never fetch a model from
-  the web for them without checking its licence with them.
+  the web for them without checking its licence with them. A model they didn't make goes in
+  `set.json`'s `credits` (model, maker, licence, source); its licence stays its maker's.
 - Plain colours only, no textures or images; stay within the limits `check.mjs` enforces.
 - Sharing: the person shares `set.json` and `props.mjs` (their work). Catgent-track models contain
   the Catgent, Catfooding's artwork: they stay on the person's machine. Open-design models are
