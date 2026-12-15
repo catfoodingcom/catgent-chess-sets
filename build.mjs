@@ -31,6 +31,7 @@ const props = fs.existsSync(propsFile) ? (await import(pathToFileURL(propsFile).
 const MAX_SOURCE_BYTES = 25_000_000;
 const MAX_SOURCE_TRIANGLES = 1_000_000; // work limit for loading; the built piece must still be under 60,000
 const MAX_NODES = 10_000;
+const MAX_MORPH_POINTS = 1_000_000; // shape keys are left out, but loading still reads them
 const OK_EXTENSIONS = /^(KHR_materials_\w+|KHR_mesh_quantization|KHR_lights_punctual|KHR_texture_transform)$/;
 const notes = new Set();
 const warned = new Set(); // early warnings, printed once a file
@@ -71,7 +72,7 @@ function scanGlb(ab, where) {
   if (nodes.length > MAX_NODES) throw Error(`${where} has ${nodes.length} objects; keep it under ${MAX_NODES} (join them in your 3D tool).`);
   const scene = json.scenes?.[json.scene ?? 0];
   const seen = new Set();
-  let triangles = 0;
+  let triangles = 0, morphPoints = 0;
   const visit = (i) => {
     const n = nodes[i];
     if (!n || seen.has(i)) throw Error(`${where} has an object inside itself or used twice. ${again}`);
@@ -81,11 +82,13 @@ function scanGlb(ab, where) {
       if (!pos) throw Error(`${where} has a shape with no points (no POSITION). ${again}`);
       const mode = p.mode ?? 4, count = p.indices !== undefined ? accessors[p.indices]?.count ?? NaN : pos.count;
       if (!Number.isFinite(count)) throw Error(`${where} has a shape with missing indices. ${again}`);
+      for (const t of p.targets ?? []) for (const k of Object.keys(t)) morphPoints += accessors[t[k]]?.count ?? 0;
       triangles += mode === 4 ? count / 3 : mode === 5 || mode === 6 ? Math.max(0, count - 2) : 0;
     }
     for (const c of n.children ?? []) visit(c);
   };
   for (const r of scene?.nodes ?? []) visit(r);
+  if (morphPoints > MAX_MORPH_POINTS) throw Error(`${where} has ${morphPoints.toLocaleString('en')} shape-key points; they're left out anyway. Export with Shape Keys off (Blender: Data → Shape Keys).`);
   if (triangles > MAX_SOURCE_TRIANGLES) throw Error(`${where} has ${Math.round(triangles).toLocaleString('en')} triangles; a piece must end up under 60,000. Simplify it (Blender: Decimate modifier) and export again.`);
   if (triangles > 60000 && !warned.has(where)) { warned.add(where); console.log(`⚠ ${where} has ${Math.round(triangles).toLocaleString('en')} triangles; check.mjs allows 60,000 a piece. Simplify it (Blender: Decimate modifier).`); }
 }
@@ -126,6 +129,13 @@ async function ownModel(side, role) {
       const idx = o.geometry.index;
       if (idx) for (let i = 0; i < idx.count; i++) if (idx.getX(i) >= pos.count) throw Error(`${where} has a shape pointing at points it doesn't have. Export it again as glTF Binary (.glb).`);
       o.material = Array.isArray(o.material) ? o.material.map(plain) : plain(o.material);
+      if (Object.keys(o.geometry.morphAttributes).length) {
+        // Shape keys and animation are left out: drop them now, so nothing copies them.
+        notes.add('animation is left out: each piece is kept as it stands');
+        o.geometry.morphAttributes = {};
+        o.morphTargetInfluences = undefined;
+        o.morphTargetDictionary = undefined;
+      }
     });
     gltf.scene.name = `Model ${name}`;
     return gltf.scene;
