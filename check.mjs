@@ -87,5 +87,5 @@ if (total > MAX_SET_BYTES) { failed++; console.log(`\n✗ The set is ${(total / 
 else console.log(`\nSet size ${(total / 1e6).toFixed(2)} MB of ${MAX_SET_BYTES / 1e6} MB.`);
 console.log(failed ? `${failed} problem(s). Fix them, build again, check again.`
   : `All 12 pieces pass the numbers${warnings ? ` (${warnings} hint(s) above)` : ''}. The checker can't see what a piece looks like:\n` +
-    `now the eye test. npm run preview, then Line-up and From above: can someone name every piece, and is every prop attached?`);
+    `now the eye test. npm run preview, then Line-up and From above: can someone name every piece, and is every part attached, with nothing floating loose?`);
 process.exit(failed ? 1 : 0);
