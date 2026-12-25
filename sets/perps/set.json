@@ -1,0 +1,16 @@
+{
+  "id": "perps",
+  "figure": "own",
+  "name": "Perps",
+  "note": "A trading-desk set: candles, books, and fills, one silhouette per role.",
+  "author": "Jc",
+  "license": "CC BY 4.0",
+  "pieces": {
+    "king": "OHLC candle: thin wicks, chunky body, gold crown on the high.",
+    "queen": "Long and short twin candles, joined at the waist.",
+    "rook": "Stacked order-book tower with bid and ask crenellations.",
+    "bishop": "Diagonal trendline staff with a wick mitre.",
+    "knight": "L-shaped taker arrow, leaping the spread.",
+    "pawn": "Small single-lot candle with a short wick."
+  }
+}
